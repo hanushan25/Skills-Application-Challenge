@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills Application Challenge - Task Manager</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link href="style.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-dark bg-dark mb-4 shadow">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1"><i class="bi bi-kanban me-2"></i>Skills Application Challenge - Task Manager</span>
+      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#taskModal" id="btnAddTaskModal">
+        <i class="bi bi-plus-circle me-1"></i>Add New Task
+      </button>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-4">
+    <!-- Task Summary Section -->
+    <div class="row mb-4" id="taskSummary">
+      <!-- Generated via JS -->
+    </div>
+
+    <!-- Extra Challenges: Column Customisation -->
+    <div class="card mb-4 shadow-sm">
+      <div class="card-header bg-white">
+        <h5 class="card-title mb-0"><i class="bi bi-gear me-2 text-primary"></i>Sprint 1 & 3 Extra Challenges: Column Settings</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 align-items-center mb-3">
+          <div class="col-auto">
+            <label for="colCountInput" class="col-form-label">Number of Columns:</label>
+          </div>
+          <div class="col-auto d-flex">
+            <button class="btn btn-outline-secondary" id="btnDecCol"><i class="bi bi-dash"></i></button>
+            <input type="number" id="colCountInput" class="form-control text-center mx-1" style="width: 70px;" value="4" min="1" max="6">
+            <button class="btn btn-outline-secondary" id="btnIncCol"><i class="bi bi-plus"></i></button>
+          </div>
+          <div class="col-auto border-start ps-3 ms-2">
+            <span class="text-muted small">Reorder Columns: Drag headers OR use index box below</span>
+          </div>
+        </div>
+
+        <div class="row g-3" id="columnReorderList">
+          <!-- List of columns with index settings for reordering -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters, Search & Batch Actions Row -->
+    <div class="row g-3 mb-4 align-items-center">
+      <div class="col-md-3">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" id="searchInput" class="form-control" placeholder="Search tasks by name or description...">
+        </div>
+      </div>
+      <div class="col-md-2">
+        <select id="statusFilter" class="form-select">
+          <option value="all">Filter by Status: All</option>
+          <!-- Dynamic options based on columns -->
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select id="dueDateSort" class="form-select">
+          <option value="none">Sort: Default</option>
+          <option value="date-asc">Due Date: Earliest First</option>
+          <option value="date-desc">Due Date: Latest First</option>
+          <option value="name-asc">Task Name: A-Z</option>
+        </select>
+      </div>
+      <div class="col-md-5 text-md-end">
+        <div class="btn-group shadow-sm">
+          <button class="btn btn-outline-secondary" id="btnSelectAll"><i class="bi bi-check-all me-1"></i>Select All</button>
+          <button class="btn btn-outline-danger" id="btnBatchDelete" disabled><i class="bi bi-trash me-1"></i>Delete Selected</button>
+          <button class="btn btn-outline-primary dropdown-toggle" id="btnBatchStatus" data-bs-toggle="dropdown" aria-expanded="false" disabled>
+            <i class="bi bi-arrow-right-circle me-1"></i>Move Selected
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" id="batchStatusMenu">
+            <!-- Options populated by JS -->
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Board Grid -->
+    <div class="row g-3" id="taskBoardGrid">
+      <!-- Columns generated programmatically -->
+    </div>
+  </div>
+
+  <!-- Task Form Modal (Add/Edit) -->
+  <div class="modal fade" id="taskModal" tabindex="-1" aria-labelledby="taskModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="taskModalLabel">Add New Task</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="taskForm" novalidate>
+            <input type="hidden" id="taskIdInput">
+            <div class="mb-3">
+              <label for="taskName" class="form-label">Task Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="taskName" required minlength="5">
+              <div class="invalid-feedback" id="taskNameFeedback">Task name must be at least 5 characters.</div>
+            </div>
+            <div class="mb-3">
+              <label for="taskDescription" class="form-label">Description <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="taskDescription" rows="3" required minlength="15"></textarea>
+              <div class="invalid-feedback" id="taskDescFeedback">Description must be at least 15 characters.</div>
+            </div>
+            <div class="mb-3">
+              <label for="taskAssignedTo" class="form-label">Assigned To <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="taskAssignedTo" required minlength="5">
+              <div class="invalid-feedback" id="taskAssignFeedback">Assigned to name must be at least 5 characters.</div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label for="taskDueDate" class="form-label">Due Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="taskDueDate" required>
+                <div class="invalid-feedback" id="taskDateFeedback">Please select a valid future due date.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="taskStatus" class="form-label">Status <span class="text-danger">*</span></label>
+                <select class="form-select" id="taskStatus" required>
+                  <!-- Dynamic status based on active columns -->
+                </select>
+                <div class="invalid-feedback">Please select a status.</div>
+              </div>
+            </div>
+            <div class="modal-footer px-0 pb-0">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+              <button type="submit" class="btn btn-primary" id="btnSaveTask">Save Task</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column Edit Modal -->
+  <div class="modal fade" id="columnModal" tabindex="-1" aria-labelledby="columnModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="columnModalLabel">Edit Column Settings</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="editColIdInput">
+          <div class="mb-3">
+            <label for="editColTitle" class="form-label">Column Title</label>
+            <input type="text" class="form-control" id="editColTitle" required>
+          </div>
+          <div class="mb-3">
+            <label for="editColColor" class="form-label">Background Color</label>
+            <div class="d-flex align-items-center">
+              <input type="color" class="form-control form-control-color me-2" id="editColColor" title="Choose color">
+              <input type="text" class="form-control" id="editColColorText" placeholder="#ffffff">
+            </div>
+            <div class="mt-2">
+              <label class="form-label small text-muted">Or quick-select color:</label>
+              <div class="d-flex gap-1 justify-content-between">
+                <button class="btn btn-sm border color-picker-swatch" style="background-color: #f8f9fa; width: 30px; height: 30px;" data-color="#f8f9fa"></button>
+                <button class="btn btn-sm border color-picker-swatch" style="background-color: #e2f0d9; width: 30px; height: 30px;" data-color="#e2f0d9"></button>
+                <button class="btn btn-sm border color-picker-swatch" style="background-color: #fff2cc; width: 30px; height: 30px;" data-color="#fff2cc"></button>
+                <button class="btn btn-sm border color-picker-swatch" style="background-color: #fce4d6; width: 30px; height: 30px;" data-color="#fce4d6"></button>
+                <button class="btn btn-sm border color-picker-swatch" style="background-color: #d9e1f2; width: 30px; height: 30px;" data-color="#d9e1f2"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary" id="btnSaveColumn">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS (Bundled with Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom JS -->
+  <script src="task.js"></script>
+</body>
+</html>
