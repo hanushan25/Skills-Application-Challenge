@@ -1,0 +1,51 @@
+.card {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+}
+.board-column {
+  min-height: 500px;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(0,0,0,0.08);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.board-column.drag-over {
+  border-color: #0d6efd !important;
+  border-style: dashed !important;
+  opacity: 0.8;
+}
+.task-list-container {
+  flex-grow: 1;
+  min-height: 100px;
+}
+.task-card {
+  cursor: grab;
+}
+.task-card:active {
+  cursor: grabbing;
+}
+.task-card.dragging {
+  opacity: 0.5;
+}
+.color-picker-swatch {
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.color-picker-swatch:hover {
+  transform: scale(1.1);
+}
+.column-wrapper.dragging {
+  opacity: 0.5;
+}
+.column-header-title {
+  cursor: grab;
+}
+.column-header-title:active {
+  cursor: grabbing;
+}
